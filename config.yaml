@@ -1,0 +1,17 @@
+server:
+  port: 54191                    # 服务端口
+  route_prefix: "/date"          # 路由前缀
+  invite_password: "我是你爸爸"      # 邀请密码
+
+mail:
+  enabled: true                  # 是否启用邮件功能
+  port: 66                       # SMTP 端口
+  host: smtp.mxhichina.com       # SMTP 主机
+  username: user@example.com     # 发件人邮箱
+  password: password             # 邮箱密码
+  protocol: smtp                 # 协议
+  ssl: false                     # 是否使用 SSL
+
+log:
+  enabled: true                  # 是否启用日志
+  file_path: tmp.log             # 日志文件路径

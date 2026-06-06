@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相亲邀约函生成</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            200: '#c7d7fe',
+                            300: '#a4bcfd',
+                            400: '#7a96fa',
+                            500: '#5b7cf6',
+                            600: '#435ee8',
+                            700: '#3647d5',
+                            800: '#2f3ab4',
+                            900: '#2b3499',
+                        }
+                    },
+                    boxShadow: {
+                        'neu-flat': '10px 10px 20px #a3b1c6, -10px -10px 20px #ffffff',
+                        'neu-pressed': 'inset 6px 6px 12px #a3b1c6, inset -6px -6px 12px #ffffff',
+                        'neu-btn': '6px 6px 12px #a3b1c6, -6px -6px 12px #ffffff',
+                        'neu-btn-hover': '4px 4px 8px #a3b1c6, -4px -4px 8px #ffffff',
+                        'neu-input': 'inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0e5ec 0%, #d1d9e6 50%, #e8ecef 100%);
+            min-height: 100vh;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        }
+
+        .neu-flat {
+            background: linear-gradient(145deg, #f0f5fc, #e0e5ec);
+            box-shadow: 12px 12px 24px #a3b1c6, -12px -12px 24px #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .neu-flat:hover {
+            box-shadow: 8px 8px 16px #a3b1c6, -8px -8px 16px #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .neu-pressed {
+            background: #e0e5ec;
+            box-shadow: inset 6px 6px 12px #a3b1c6, inset -6px -6px 12px #ffffff;
+        }
+
+        .neu-btn {
+            background: linear-gradient(145deg, #ffffff, #e8ecef);
+            box-shadow: 6px 6px 12px #a3b1c6, -6px -6px 12px #ffffff;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .neu-btn:hover::before {
+            left: 100%;
+        }
+
+        .neu-btn:hover {
+            box-shadow: 4px 4px 8px #a3b1c6, -4px -4px 8px #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .neu-btn:active {
+            box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
+            transform: translateY(0);
+        }
+
+        .neu-input {
+            background: #e0e5ec;
+            box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .neu-input:focus {
+            box-shadow: inset 6px 6px 12px #a3b1c6, inset -6px -6px 12px #ffffff;
+            transform: scale(1.02);
+        }
+
+        .neu-select {
+            background: #e0e5ec;
+            box-shadow: inset 4px 4px 8px #a3b1c6, inset -4px -4px 8px #ffffff;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .select-arrow {
+            position: relative;
+        }
+
+        .select-arrow::after {
+            content: '▼';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .title-decoration {
+            background: linear-gradient(90deg, transparent, #6366f1, transparent);
+            height: 2px;
+            margin: 20px 0;
+        }
+
+        .form-label {
+            position: relative;
+            display: inline-block;
+        }
+
+        .form-label::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+
+        .form-label:hover::after {
+            width: 100%;
+        }
+
+        .result-card {
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="neu-flat rounded-3xl p-8 md:p-12 w-full max-w-md">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-700 mb-2 glow-text">
+                【相亲邀约函生成】
+            </h1>
+            <div class="title-decoration"></div>
+            <p class="text-gray-500 text-sm">创建专属邀约，开启美好邂逅</p>
+        </div>
+
+        <form id="inviteForm" class="space-y-6 mt-8">
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">邀请人姓名</label>
+                <input type="text" name="inviter" placeholder="请输入邀请人姓名" required
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">被邀请人姓名</label>
+                <input type="text" name="name" placeholder="请输入被邀请人姓名" required
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">见面时间</label>
+                <input type="text" name="time" placeholder="如：2024-6-6 或 2024-06-06 14:30" required
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+                <p class="text-xs text-gray-400 mt-1">提示：不完整部分会自动补 0</p>
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">见面地点</label>
+                <input type="text" name="location" placeholder="请输入见面地点" required
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">通知邮箱（选填）</label>
+                <input type="text" name="receivers" placeholder="多个邮箱用英文逗号分隔"
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">邀请密码（选填，用于启用邮件通知）</label>
+                <input type="password" name="invite_password" placeholder="请输入邀请密码"
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+            </div>
+
+            <div>
+                <label class="form-label block text-gray-600 font-medium mb-3">有效期至</label>
+                <input type="text" name="expires_at" placeholder="如：2024-6-7 或 2024-06-07 18:00" required
+                    class="neu-input w-full px-5 py-4 rounded-xl text-gray-700 placeholder-gray-400 outline-none transition-all">
+                <p class="text-xs text-gray-400 mt-1">提示：不完整部分会自动补 0</p>
+            </div>
+
+            <button type="submit"
+                class="neu-btn w-full py-4 rounded-xl text-lg font-semibold text-indigo-600 hover:text-indigo-700 mt-4">
+                生成邀约函
+            </button>
+        </form>
+
+        <div id="result" class="hidden mt-8 neu-pressed rounded-2xl p-6 text-center result-card">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
+                <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-green-600 mb-3">邀约函已生成！</h3>
+            <p class="text-gray-600 mb-4">快把专属链接分享出去吧～</p>
+            <div class="flex gap-2">
+                <input type="text" id="inviteUrl" readonly
+                    class="neu-input flex-1 px-4 py-3 rounded-xl text-gray-700 text-sm outline-none">
+                <button onclick="copyUrl()"
+                    class="neu-btn px-5 py-3 rounded-xl text-green-600 font-medium">
+                    复制链接
+                </button>
+            </div>
+        </div>
+
+        <div id="error" class="mt-4 text-center text-red-500 font-medium"></div>
+    </div>
+
+    <script>
+        // 路由前缀，从后端注入
+        const routePrefix = '{{.RoutePrefix}}';
+        
+        // 时间补全函数
+        function completeDateTime(timeStr) {
+            if (!timeStr) return '0000-00-00 00:00:00';
+            
+            // 分离日期和时间部分
+            const parts = timeStr.trim().split(/[ T]/);
+            let datePart = parts[0] || '';
+            let timePart = parts[1] || '';
+            
+            // 处理日期部分
+            const dateParts = datePart.split('-');
+            let year = '0000';
+            let month = '00';
+            let day = '00';
+            
+            if (dateParts[0]) {
+                year = dateParts[0].padStart(4, '0');
+            }
+            if (dateParts[1]) {
+                month = dateParts[1].padStart(2, '0');
+            }
+            if (dateParts[2]) {
+                day = dateParts[2].padStart(2, '0');
+            }
+            
+            // 处理时间部分
+            const timeParts = timePart.split(':');
+            let hour = '00';
+            let minute = '00';
+            let second = '00';
+            
+            if (timeParts[0]) {
+                hour = timeParts[0].padStart(2, '0');
+            }
+            if (timeParts[1]) {
+                minute = timeParts[1].padStart(2, '0');
+            }
+            if (timeParts[2]) {
+                second = timeParts[2].padStart(2, '0');
+            }
+            
+            return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+        }
+        
+        // 将补全后的时间格式转换为后端需要的 ISO 格式（带 T）
+        function toISOFormat(completedTime) {
+            return completedTime.replace(' ', 'T');
+        }
+        
+        // 设置默认有效期：当前时间+1天
+        function setDefaultExpiresAt() {
+            const now = new Date();
+            now.setDate(now.getDate() + 1);
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.querySelector('input[name="expires_at"]').value = 
+                `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+        
+        setDefaultExpiresAt();
+        
+        document.getElementById('inviteForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            // 获取原始输入
+            const rawTime = formData.get('time');
+            const rawExpiresAt = formData.get('expires_at');
+            
+            // 补全时间
+            const completedTime = completeDateTime(rawTime);
+            const completedExpiresAt = completeDateTime(rawExpiresAt);
+            
+            const data = {
+                inviter: formData.get('inviter'),
+                name: formData.get('name'),
+                time: completedTime,
+                location: formData.get('location'),
+                receivers: formData.get('receivers'),
+                invite_password: formData.get('invite_password'),
+                expires_at: toISOFormat(completedExpiresAt)
+            };
+
+            console.log('原始输入时间:', rawTime, '补全后:', completedTime);
+            console.log('原始输入有效期:', rawExpiresAt, '补全后:', completedExpiresAt);
+            console.log('发送的数据:', data);
+
+            try {
+                const res = await fetch(routePrefix + '/api/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+                if (json.error) {
+                    document.getElementById('error').textContent = json.error;
+                    document.getElementById('result').classList.add('hidden');
+                } else {
+                    document.getElementById('inviteUrl').value = json.url;
+                    document.getElementById('result').classList.remove('hidden');
+                    document.getElementById('error').textContent = '';
+                    document.getElementById('inviteForm').reset();
+                    setDefaultExpiresAt();
+                }
+            } catch (err) {
+                document.getElementById('error').textContent = '网络错误，请重试';
+            }
+        });
+
+        function copyUrl() {
+            const input = document.getElementById('inviteUrl');
+            input.select();
+            document.execCommand('copy');
+            alert('链接已复制到剪贴板！');
+        }
+    </script>
+</body>
+</html>
